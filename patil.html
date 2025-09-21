@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Patil Ice Cream Parlour — Quick 10-min Delivery</title>
+  <style>
+    :root{--accent:#ff4d6d;--muted:#666}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; margin:0; background:#fffaf3; color:#111}
+    header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:linear-gradient(90deg,#fff 0%, #fffaf3 100%);border-bottom:1px solid #fdeedb}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,#ffd7e0,#ffe8b5);display:flex;align-items:center;justify-content:center;font-weight:700;color:#7a2b3a}
+    h1{margin:0;font-size:18px}
+    .tag{font-size:12px;color:var(--muted)}
+    .deliver-badge{background:var(--accent);color:#fff;padding:8px 12px;border-radius:999px;font-weight:600}
+
+    main{display:grid;grid-template-columns:1fr 330px;gap:20px;padding:24px;max-width:1100px;margin:24px auto}
+    /* Menu */
+    .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+    .card{background:#fff;border-radius:14px;padding:12px;box-shadow:0 6px 18px rgba(17,17,17,0.06);display:flex;flex-direction:column;gap:8px}
+    .img{height:140px;border-radius:10px;background:#fdeff4;display:flex;align-items:center;justify-content:center;font-weight:700;color:#9b3a52}
+    .title{font-size:16px;margin:0}
+    .desc{font-size:13px;color:var(--muted);margin:0}
+    .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+    .price{font-weight:700}
+    .btn{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:10px;cursor:pointer}
+
+    /* Cart */
+    .cart{background:#fff;border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(17,17,17,0.06);height:fit-content;position:sticky;top:24px}
+    .cart h2{margin:0 0 10px 0}
+    .cart-list{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding-right:6px}
+    .cart-item{display:flex;align-items:center;gap:10px}
+    .cart-item .thumb{width:56px;height:46px;border-radius:8px;background:#fdeef0;display:flex;align-items:center;justify-content:center}
+    .qty{display:flex;gap:6px;align-items:center}
+    .small{font-size:13px;color:var(--muted)}
+    .checkout{margin-top:12px;background:linear-gradient(180deg,#fff,#fff);padding:10px;border-radius:10px}
+    .checkout button{width:100%;padding:10px;border-radius:10px;border:none;background:#1b7a4a;color:#fff;font-weight:700;cursor:pointer}
+
+    footer{margin:30px 0;text-align:center;color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:900px){main{grid-template-columns:1fr;padding:16px} .cart{position:relative;top:auto;margin-top:16px}}
+  </style>
+<header>
+  <div class="brand">
+    <div class="logo">
+      <img src="logo.png" alt="Patil Ice Cream Logo" style="width:100%;height:100%;border-radius:12px;object-fit:cover;">
+    </div>
+    <div>
+      <h1>Patil Ice Cream Parlour</h1>
+      <div class="tag">Fresh scoops · Local delivery</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <div class="deliver-badge">Delivery in 10 min</div>
+    <div class="small">Open · Order now</div>
+  </div>
+</header>
+
+
+  <main>
+    <section>
+      <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Our Menu</h2>
+          <div class="small">Select scoops & flavors — we deliver fast</div>
+        </div>
+        <div class="small">Free delivery over ₹250</div>
+      </div>
+
+      <div class="menu" id="menu"></div>
+    </section>
+
+    <aside class="cart" id="cart">
+      <h2>Cart</h2>
+      <div class="cart-list" id="cart-list">
+        <div class="small">Your cart is empty.</div>
+      </div>
+      <div class="checkout">
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px"><div class="small">Subtotal</div><div id="subtotal">₹0</div></div>
+        <div style="display:flex;justify-content:space-between;padding-bottom:8px"><div class="small">Delivery</div><div id="delivery">₹30</div></div>
+        <div style="display:flex;justify-content:space-between;font-weight:700"><div>Total</div><div id="total">₹0</div></div>
+        <button id="checkout-btn">Place Order — 10 min</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    © Patil Ice Cream Parlour • Built for VS Code
+  </footer>
+
+  <script>
+    // Sample products
+    const products = [
+      {id:1,name:'Vanilla Scoop',desc:'Classic creamy vanilla',price:60},
+      {id:2,name:'Chocolate Fudge',desc:'Rich chocolate with fudge',price:80},
+      {id:3,name:'Strawberry Swirl',desc:'Fresh strawberry pieces',price:75},
+      {id:4,name:'Mango Delight',desc:'Summer alphonso mango',price:90},
+      {id:5,name:'Oreo Blast',desc:'Cookies & cream',price:85},
+      {id:6,name:'Butterscotch',desc:'Caramelized crunch',price:70}
+    ];
+
+    // Basic cart object
+    const state = {cart: []};
+
+    const menuEl = document.getElementById('menu');
+    const cartListEl = document.getElementById('cart-list');
+    const subtotalEl = document.getElementById('subtotal');
+    const totalEl = document.getElementById('total');
+    const deliveryEl = document.getElementById('delivery');
+    const checkoutBtn = document.getElementById('checkout-btn');
+
+    const DELIVERY_FEE = 30;
+
+    function renderMenu(){
+      menuEl.innerHTML = '';
+      products.forEach(p=>{
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <div class="img">${p.name.split(' ')[0]}</div>
+          <div>
+            <h3 class="title">${p.name}</h3>
+            <p class="desc">${p.desc}</p>
+            <div class="row">
+              <div class="price">₹${p.price}</div>
+              <button class="btn" data-id="${p.id}">Add</button>
+            </div>
+          </div>`;
+        menuEl.appendChild(card);
+      });
+      // Add listeners
+      document.querySelectorAll('.btn').forEach(b=>b.addEventListener('click',e=>{
+        const id = Number(e.currentTarget.dataset.id); addToCart(id);
+      }));
+    }
+
+    function addToCart(id){
+      const prod = products.find(x=>x.id===id);
+      const existing = state.cart.find(i=>i.id===id);
+      if(existing) existing.qty++;
+      else state.cart.push({id:prod.id,name:prod.name,price:prod.price,qty:1});
+      renderCart();
+    }
+
+    function renderCart(){
+      cartListEl.innerHTML = '';
+      if(state.cart.length===0){ cartListEl.innerHTML = '<div class="small">Your cart is empty.</div>'; subtotalEl.textContent='₹0'; totalEl.textContent='₹0'; return; }
+      state.cart.forEach(item=>{
+        const el = document.createElement('div'); el.className='cart-item';
+        el.innerHTML = `
+          <div class="thumb">${item.name.split(' ')[0]}</div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between"><div><strong>${item.name}</strong><div class="small">₹${item.price} each</div></div><div class="qty"><button class="dec" data-id="${item.id}">-</button><div style="min-width:22px;text-align:center">${item.qty}</div><button class="inc" data-id="${item.id}">+</button></div></div>
+          </div>`;
+        cartListEl.appendChild(el);
+      });
+      // listeners for inc/dec
+      cartListEl.querySelectorAll('.inc').forEach(b=>b.addEventListener('click',e=>{ updateQty(Number(e.currentTarget.dataset.id),1); }));
+      cartListEl.querySelectorAll('.dec').forEach(b=>b.addEventListener('click',e=>{ updateQty(Number(e.currentTarget.dataset.id),-1); }));
+      updateSummary();
+    }
+
+    function updateQty(id,delta){
+      const idx = state.cart.findIndex(i=>i.id===id);
+      if(idx===-1) return;
+      state.cart[idx].qty += delta;
+      if(state.cart[idx].qty<=0) state.cart.splice(idx,1);
+      renderCart();
+    }
+
+    function updateSummary(){
+      const subtotal = state.cart.reduce((s,i)=>s + i.price * i.qty,0);
+      const total = subtotal === 0 ? 0 : subtotal + DELIVERY_FEE;
+      subtotalEl.textContent = '₹' + subtotal;
+      deliveryEl.textContent = subtotal===0? '₹0' : '₹' + DELIVERY_FEE;
+      totalEl.textContent = '₹' + total;
+    }
+
+    // helper: starts the 10-min ETA countdown and clears cart when complete
+    function startCountdown(minutes = 10){
+      let remaining = minutes * 60; // seconds
+      checkoutBtn.disabled = true;
+      const origText = checkoutBtn.textContent;
+      const interval = setInterval(()=>{
+        remaining--;
+        const mm = String(Math.floor(remaining/60)).padStart(2,'0');
+        const ss = String(remaining%60).padStart(2,'0');
+        checkoutBtn.textContent = `ETA ${mm}:${ss}`;
+        if(remaining<=0){
+          clearInterval(interval);
+          checkoutBtn.textContent = 'Order Delivered';
+          checkoutBtn.disabled = false;
+          // Reset cart after delivery
+          state.cart = [];
+          renderCart();
+          // restore button text after short delay
+          setTimeout(()=> checkoutBtn.textContent = origText, 3000);
+        }
+      },1000);
+    }
+
+    // Checkout: collect details, open mail client with order (mailto:), then start ETA countdown
+    checkoutBtn.addEventListener('click',()=>{
+      if(state.cart.length===0){ alert('Please add items to cart.'); return; }
+      // Collect details
+      const name = prompt('Enter your name');
+      if(!name) return;
+      const phone = prompt('Phone number'); if(!phone) return;
+      const address = prompt('Delivery address'); if(!address) return;
+
+      // Prepare order details text
+      const orderDetails = state.cart.map(i => `${i.name} x${i.qty} = ₹${i.price * i.qty}`).join("\n");
+      const subtotal = state.cart.reduce((s,i)=>s + i.price * i.qty,0);
+      const total = subtotal === 0 ? 0 : subtotal + DELIVERY_FEE;
+
+      // Build mailto link
+      const subject = encodeURIComponent("New Ice Cream Order - Patil Parlour");
+      const body = encodeURIComponent(
+        `Customer: ${name}\nPhone: ${phone}\nAddress: ${address}\n\nOrder:\n${orderDetails}\n\nSubtotal: ₹${subtotal}\nDelivery: ₹${DELIVERY_FEE}\nTotal: ₹${total}\n\nPlease deliver in 10 minutes.`
+      );
+      const toEmail = "tambolinilr01@gmail.com";
+      const mailtoURL = `mailto:${toEmail}?subject=${subject}&body=${body}`;
+      try {
+        window.open(mailtoURL);
+      } catch (err) {
+        // fallback to location.href
+        window.location.href = mailtoURL;
+      }
+
+      // Start ETA countdown (customer still needs to press Send in their mail client)
+      startCountdown(10);
+
+      // Optionally clear cart immediately after opening mail client (user can re-open if needed)
+      // We'll clear after a short delay so UI updates after mail client opens
+      setTimeout(()=>{
+        state.cart = [];
+        renderCart();
+      }, 800);
+    });
+
+    // Init
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>
